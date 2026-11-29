@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YouShop Co-Pilot Creator & Compliance AI — Demo</title>
+<style>
+  :root {
+    --bg:#0F1117; --card:#1B1E28; --border:#2D3243;
+    --magenta:#E01E5A; --purple:#7928CA; --mint:#00F5A0;
+    --amber:#F59E0B; --white:#FFFFFF; --gray:#94A3B8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--white);line-height:1.5;}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px;}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  h1{margin:0;font-size:22px;}
+  .sub{color:var(--gray);font-size:14px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 8px 32px rgba(121,40,202,.15);}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:720px){.grid{grid-template-columns:1fr;}}
+  label{display:block;font-size:12px;color:var(--gray);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+  select,textarea,input{width:100%;background:#0B0D13;color:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:14px;}
+  textarea{min-height:90px;resize:vertical;}
+  .btn{background:linear-gradient(90deg,var(--magenta),var(--purple));color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;}
+  .btn.secondary{background:var(--card);border:1px solid var(--border);}
+  .row{display:flex;gap:8px;flex-wrap:wrap;}
+  .result{display:grid;gap:12px;}
+  .platform{border-left:3px solid var(--purple);padding-left:12px;}
+  .platform h3{margin:0 0 4px 0;font-size:16px;color:var(--mint);}
+  .hook{font-weight:600;margin-bottom:6px;}
+  .script{white-space:pre-wrap;color:#E2E8F0;font-size:14px;}
+  .cta{margin-top:6px;color:var(--amber);font-size:13px;}
+  .score{font-size:40px;font-weight:800;}
+  .score.ok{color:var(--mint);} .score.warn{color:var(--amber);} .score.bad{color:var(--magenta);}
+  .findings{font-size:13px;color:var(--gray);}
+  .finding{background:#0B0D13;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:6px;}
+  .finding.bad{border-color:var(--magenta);}
+  .finding.warn{border-color:var(--amber);}
+  .banner{background:#1a1020;border:1px solid var(--amber);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px;}
+  .toast{position:fixed;bottom:16px;right:16px;background:var(--card);border:1px solid var(--border);padding:10px 14px;border-radius:10px;font-size:13px;display:none;}
+  footer{color:var(--gray);font-size:12px;margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>YouShop Co-Pilot Creator & Compliance AI</h1>
+      <div class="sub">Demo offline — simulação educacional</div>
+    </div>
+  </header>
+  <div class="banner">
+    ⚠️ AVALIAÇÃO SIMULADA E EDUCACIONAL. Não constitui certificação legal nem autorização de publicação. Aprovação humana obrigatória antes de qualquer publicação.
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="product">Produto</label>
+        <select id="product">
+          <option value="Suplemento X (foco relaxamento)">Suplemento X (foco relaxamento)</option>
+          <option value="Curso de Finanças Pessoais">Curso de Finanças Pessoais</option>
+          <option value="Kit Skincare Noturno">Kit Skincare Noturno</option>
+        </select>
+      </div>
+      <div>
+        <label for="audience">Audiência</label>
+        <select id="audience">
+          <option value="Mulheres 30+ interessadas em bem-estar">Mulheres 30+ interessadas em bem-estar</option>
+          <option value="Jovens 18-25 buscando renda extra">Jovens 18-25 buscando renda extra</option>
+          <option value="Profissionais 35+ com rotina noturna">Profissionais 35+ com rotina noturna</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;" class="row">
+      <button class="btn" id="genBtn">Gerar scripts</button>
+      <button class="btn secondary" id="auditBtn">Auditar texto</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Texto para auditoria (edite e audite)</label>
+    <textarea id="auditText">Esse suplemento cura a insônia em 3 dias! Compre agora e transforme sua vida. Resultado garantido.</textarea>
+  </div>
+
+  <div id="results" class="result"></div>
+
+  <div class="card" id="auditPanel" style="display:none;">
+    <div class="row" style="align-items:center;">
+      <div>
+        <div class="sub">Score de conformidade</div>
+        <div id="score" class="score">--</div>
+      </div>
+      <div style="flex:1;">
+        <div class="sub">Achados</div>
+        <div id="findings"></div>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="sub">Texto seguro sugerido</div>
+      <textarea id="safeText" readonly></textarea>
+    </div>
+  </div>
+
+  <footer>
+    Demo local/ficcional. Não publica nem envia dados. compliance.js fornecido por Thor (interface window.YouShopDemo).
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="./compliance.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const toast = (m) => { const t=$('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); };
+
+  function ensureDemo(){
+    if(!window.YouShopDemo || typeof window.YouShopDemo.generateScripts!=='function' || typeof window.YouShopDemo.audit!=='function'){
+      return false;
+    }
+    return true;
+  }
+
+  function renderScripts(items){
+    const c = $('results');
+    c.innerHTML = '';
+    items.forEach(it => {
+      const div = document.createElement('div');
+      div.className='card platform';
+      div.innerHTML = `<h3>${it.platform}</h3><div class="hook">${it.hook}</div><div class="script">${it.script}</div><div class="cta">${it.cta}</div><div class="row" style="margin-top:8px;"><button class="btn secondary" data-copy="${encodeURIComponent(it.script+'\\n\\n'+it.cta)}">Copiar script</button></div>`;
+      c.appendChild(div);
+    });
+    c.querySelectorAll('[data-copy]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const txt=decodeURIComponent(b.getAttribute('data-copy'));
+        navigator.clipboard.writeText(txt).then(()=>toast('Copiado!')).catch(()=>toast('Falha ao copiar'));
+      });
+    });
+  }
+
+  $('genBtn').addEventListener('click',()=>{
+    if(!ensureDemo()){ toast('compliance.js não carregado'); return; }
+    const product=$('product').value;
+    const audience=$('audience').value;
+    try{
+      const items = window.YouShopDemo.generateScripts({product,audience});
+      renderScripts(Array.isArray(items)?items:[]);
+    }catch(e){ toast('Erro: '+e.message); }
+  });
+
+  $('auditBtn').addEventListener('click',()=>{
+    if(!ensureDemo()){ toast('compliance.js não carregado'); return; }
+    const text=$('auditText').value;
+    try{
+      const r = window.YouShopDemo.audit(text);
+      const panel=$('auditPanel');
+      panel.style.display='block';
+      const score=$('score');
+      score.textContent = (r && r.score!=null)? r.score+'/100' : '--';
+      score.className='score ' + (r.score>=80?'ok':r.score>=50?'warn':'bad');
+      const f=$('findings'); f.innerHTML='';
+      (r.findings||[]).forEach(x=>{
+        const d=document.createElement('div');
+        d.className='finding '+(x.severity==='high'?'bad':x.severity==='medium'||x.type==='claim'?'warn':'');
+        d.textContent = x.message || ((x.label||'') + (x.detail? ' — '+x.detail:''));
+        f.appendChild(d);
+      });
+      if(!(r.findings&&r.findings.length)) f.innerHTML='<div class="finding">Nenhum achado.</div>';
+      $('safeText').value = r.safeText||'';
+    }catch(e){ toast('Erro: '+e.message); }
+  });
+</script>
+</body>
+</html>
